@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend SPA — Documentación de API</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c6af7;
+    --accent2: #f76a8a;
+    --accent3: #6af7c8;
+    --text: #e0e0f0;
+    --muted: #6b6b8a;
+    --get: #6af7c8;
+    --post: #f7c96a;
+    --delete: #f76a8a;
+    --ok: #6af7c8;
+    --bad: #f76a8a;
+    --err: #f7c96a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .sidebar-logo h1 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+
+  .sidebar-logo span {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .nav-group { margin-bottom: 8px; }
+
+  .nav-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 24px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.88rem;
+  }
+
+  .nav-item:hover { background: rgba(124,106,247,0.08); color: var(--accent); }
+  .nav-item.active { background: rgba(124,106,247,0.12); color: var(--accent); }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .badge-get { background: rgba(106,247,200,0.15); color: var(--get); }
+  .badge-post { background: rgba(247,201,106,0.15); color: var(--post); }
+  .badge-delete { background: rgba(247,106,138,0.15); color: var(--delete); }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    padding: 48px 56px;
+    max-width: 900px;
+  }
+
+  .page-header {
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-header h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .page-header p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  /* RESPONSE MODEL */
+  .response-model {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 56px;
+  }
+
+  .response-model h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  /* ENDPOINT CARD */
+  .endpoint {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 32px;
+    overflow: hidden;
+    scroll-margin-top: 24px;
+  }
+
+  .endpoint-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .endpoint-header:hover { background: rgba(255,255,255,0.04); }
+
+  .method {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  .method-get { background: rgba(106,247,200,0.12); color: var(--get); border: 1px solid rgba(106,247,200,0.2); }
+  .method-post { background: rgba(247,201,106,0.12); color: var(--post); border: 1px solid rgba(247,201,106,0.2); }
+  .method-delete { background: rgba(247,106,138,0.12); color: var(--delete); border: 1px solid rgba(247,106,138,0.2); }
+
+  .endpoint-url {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .endpoint-title {
+    font-size: 0.82rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .chevron {
+    color: var(--muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .endpoint.open .chevron { transform: rotate(90deg); }
+
+  .endpoint-body {
+    display: none;
+    padding: 24px;
+  }
+
+  .endpoint.open .endpoint-body { display: block; }
+
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  /* FIELDS TABLE */
+  .fields {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-bottom: 4px;
+  }
+
+  .fields th {
+    text-align: left;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.03);
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fields td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+  }
+
+  .fields tr:last-child td { border-bottom: none; }
+
+  .field-name {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent3);
+    font-size: 0.82rem;
+  }
+
+  .field-type {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 0.78rem;
+  }
+
+  .field-req {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .req { background: rgba(247,106,138,0.15); color: var(--accent2); }
+  .opt { background: rgba(107,107,138,0.15); color: var(--muted); }
+
+  .field-desc { color: var(--muted); font-size: 0.83rem; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-block-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: #c9c9e8;
+  }
+
+  .k { color: #f76a8a; }       /* keyword / key */
+  .s { color: #6af7c8; }       /* string value */
+  .n { color: #f7c96a; }       /* number */
+  .c { color: #6b6b8a; font-style: italic; } /* comment */
+
+  /* RESPONSES */
+  .responses { display: flex; flex-direction: column; gap: 12px; }
+
+  .response-item {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .response-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.03);
+    font-size: 0.82rem;
+  }
+
+  .status-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .s200 { background: rgba(106,247,200,0.15); color: var(--ok); }
+  .s400 { background: rgba(247,106,138,0.15); color: var(--bad); }
+  .s404 { background: rgba(247,201,106,0.15); color: var(--err); }
+  .s500 { background: rgba(124,106,247,0.15); color: var(--accent); }
+
+  /* ERRORS TABLE */
+  .errors-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .error-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.84rem;
+  }
+
+  .error-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent2);
+  }
+
+  .error-desc { color: var(--muted); }
+
+  /* SECTION */
+  .section {
+    scroll-margin-top: 24px;
+    margin-bottom: 48px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .icon-citas { background: rgba(124,106,247,0.15); }
+  .icon-servicios { background: rgba(106,247,200,0.15); }
+  .icon-pagos { background: rgba(247,201,106,0.15); }
+  .icon-errors { background: rgba(247,106,138,0.15); }
+
+  .section-header h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .note {
+    background: rgba(124,106,247,0.08);
+    border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .note strong { color: var(--accent); }
+
+  .warning {
+    background: rgba(247,201,106,0.08);
+    border: 1px solid rgba(247,201,106,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .warning strong { color: var(--err); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <h1>Backend SPA</h1>
+      <span>API Reference v1.0</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Estructura</div>
+      <a class="nav-item" href="#respuesta">📦 Modelo de Respuesta</a>
+      <a class="nav-item" href="#errores-globales">🚨 Errores Globales</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Citas</div>
+      <a class="nav-item" href="#crear-cita">
+        <span class="badge badge-post">POST</span> Crear cita
+      </a>
+      <a class="nav-item" href="#disponibilidad">
+        <span class="badge badge-get">GET</span> Disponibilidad
+      </a>
+      <a class="nav-item" href="#cancelar-cita">
+        <span class="badge badge-delete">DELETE</span> Cancelar
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Servicios</div>
+      <a class="nav-item" href="#get-servicios">
+        <span class="badge badge-get">GET</span> Listar todos
+      </a>
+      <a class="nav-item" href="#get-servicio-id">
+        <span class="badge badge-get">GET</span> Por ID
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Pagos</div>
+      <a class="nav-item" href="#webhook">
+        <span class="badge badge-post">POST</span> Webhook MP
+      </a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="page-header">
+      <h1>Documentación de API</h1>
+      <p>Guía de endpoints, payloads, validaciones y errores del backend del SPA.</p>
+    </div>
+
+    <!-- MODELO DE RESPUESTA -->
+    <div id="respuesta" class="section">
+      <div class="section-header">
+        <div class="section-icon icon-citas">📦</div>
+        <h2>Modelo de Respuesta</h2>
+      </div>
+
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">
+        Todos los endpoints devuelven la misma estructura envolvente. Siempre lee el campo <code style="font-family:monospace;color:var(--accent3)">success</code> primero.
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-block-label">JSON — Responsive&lt;T&gt;</span>
+        </div>
+        <pre>{
+  <span class="k">"success"</span>: <span class="n">true</span> <span class="c">// false si algo falló</span>,
+  <span class="k">"mensaje"</span>: <span class="s">""</span>         <span class="c">// descripción del error si success=false</span>,
+  <span class="k">"data"</span>: { ... }       <span class="c">// payload o null si hubo error</span>
+}</pre>
+      </div>
+    </div>
+
+    <!-- ────────────────────── CITAS ────────────────────── -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon icon-citas">📅</div>
+        <h2>Citas</h2>
+      </div>
+
+      <!-- CREAR CITA -->
+      <div id="crear-cita" class="endpoint open">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method method-post">POST</span>
+          <span class="endpoint-url">/api/citas</span>
+          <span class="endpoint-title">Crear una nueva cita</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+
+          <div class="note">
+            <strong>ℹ️ ¿Qué hace este endpoint?</strong><br>
+            Valida disponibilidad, crea o reutiliza el cliente, guarda la cita, calcula el anticipo y genera una preferencia de pago en MercadoPago. Devuelve la URL de pago en el campo <code style="font-family:monospace">mensaje</code>.
+          </div>
+
+          <div class="section-label">Body — application/json</div>
+          <table class="fields">
+            <thead>
+              <tr>
+                <th>Campo</th>
+                <th>Tipo</th>
+                <th>Req.</th>
+                <th>Descripción y reglas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">nombreCliente</td>
+                <td class="field-type">string</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Debe contener al menos una letra [A-Za-z]. No puede ser vacío ni solo números.</td>
+              </tr>
+              <tr>
+                <td class="field-name">email</td>
+                <td class="field-type">string</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Formato válido: <code style="font-family:monospace">usuario@dominio.com</code>. Solo letras minúsculas, números y puntos antes del @.</td>
+              </tr>
+              <tr>
+                <td class="field-name">telefono</td>
+                <td class="field-type">string</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Debe iniciar con <code style="font-family:monospace">+</code> seguido de 10 a 15 dígitos. Ejemplo: <code style="font-family:monospace">+5213312345678</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">fecha</td>
+                <td class="field-type">string (ISO 8601)</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Fecha de la cita. Formato: <code style="font-family:monospace">YYYY-MM-DDT00:00:00</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">horaInicio</td>
+                <td class="field-type">string (HH:MM:SS)</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Hora de inicio de la cita. Formato: <code style="font-family:monospace">"10:00:00"</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">idServicios</td>
+                <td class="field-type">int[]</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Lista con al menos un ID de servicio existente. El backend suma las duraciones para calcular la hora de fin.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section-label" style="margin-top:24px;">Ejemplo de request</div>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-label">POST /api/citas</span>
+              <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+            </div>
+            <pre>{
+  <span class="k">"nombreCliente"</span>: <span class="s">"María López"</span>,
+  <span class="k">"email"</span>:         <span class="s">"maria@gmail.com"</span>,
+  <span class="k">"telefono"</span>:      <span class="s">"+5213312345678"</span>,
+  <span class="k">"fecha"</span>:         <span class="s">"2026-06-15T00:00:00"</span>,
+  <span class="k">"horaInicio"</span>:    <span class="s">"10:00:00"</span>,
+  <span class="k">"idServicios"</span>:   [<span class="n">1</span>, <span class="n">3</span>]
+}</pre>
+          </div>
+
+          <div class="section-label" style="margin-top:24px;">Respuestas</div>
+          <div class="responses">
+
+            <div class="response-item">
+              <div class="response-status">
+                <span class="status-code s200">200 OK</span>
+                <span style="color:var(--muted);font-size:0.82rem;">Cita creada y preferencia de pago generada</span>
+              </div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre>{
+  <span class="k">"success"</span>: <span class="n">true</span>,
+  <span class="k">"mensaje"</span>: <span class="s">"https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=..."</span>,
+  <span class="k">"data"</span>: {
+    <span class="k">"idCita"</span>:       <span class="n">42</span>,
+    <span class="k">"idCliente"</span>:    <span class="n">7</span>,
+    <span class="k">"nombreCliente"</span>: <span class="s">"María López"</span>,
+    <span class="k">"fecha"</span>:        <span class="s">"2026-06-15T00:00:00"</span>,
+    <span class="k">"horaInicio"</span>:   <span class="s">"10:00:00"</span>,
+    <span class="k">"horaFin"</span>:      <span class="s">"12:00:00"</span>,
+    <span class="k">"estado"</span>:       <span class="s">"pendiente"</span>,
+    <span class="k">"precioTotal"</span>:  <span class="n">850.00</span>,
+    <span class="k">"anticipo"</span>:     <span class="n">212.50</span>
+  }
+}</pre>
+              </div>
+            </div>
+
+            <div class="response-item">
+              <div class="response-status">
+                <span class="status-code s400">400 Bad Request</span>
+                <span style="color:var(--muted);font-size:0.82rem;">Error de validación o negocio</span>
+              </div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre>{
+  <span class="k">"success"</span>: <span class="n">false</span>,
+  <span class="k">"mensaje"</span>: <span class="s">"el numero del cliente +52130 no es valido"</span>,
+  <span class="k">"data"</span>: <span class="n">null</span>
+}</pre>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="section-label" style="margin-top:24px;">Posibles errores en <code style="font-family:monospace">mensaje</code></div>
+          <div class="errors-grid">
+            <div class="error-row">
+              <span class="error-code">Nombre inválido</span>
+              <span class="error-desc"><code style="font-family:monospace">el nombre {X} no es valido</code> — el nombre no contiene letras.</span>
+            </div>
+            <div class="error-row">
+              <span class="error-code">Email inválido</span>
+              <span class="error-desc"><code style="font-family:monospace">el email {X} no es valido</code> — formato incorrecto.</span>
+            </div>
+            <div class="error-row">
+              <span class="error-code">Teléfono inválido</span>
+              <span class="error-desc"><code style="font-family:monospace">el numero del cliente {X} no es valido</code> — debe empezar con + y tener 10–15 dígitos.</span>
+            </div>
+            <div class="error-row">
+              <span class="error-code">Servicio inexistente</span>
+              <span class="error-desc"><code style="font-family:monospace">el servicio con el id {X} no existe</code> — algún ID del array no existe en BD.</span>
+            </div>
+            <div class="error-row">
+              <span class="error-code">Sin disponibilidad</span>
+              <span class="error-desc"><code style="font-family:monospace">El horario solicitado no está disponible</code> — ya existe cita en ese rango.</span>
+            </div>
+            <div class="error-row">
+              <span class="error-code">Fallo MercadoPago</span>
+              <span class="error-desc">Si MercadoPago falla, la cita se marca como <strong>Cancelada</strong> automáticamente y se devuelve el error de MP.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DISPONIBILIDAD -->
+      <div id="disponibilidad" class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-url">/api/citas/disponibilidad</span>
+          <span class="endpoint-title">Verificar disponibilidad</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+
+          <div class="section-label">Query params</div>
+          <table class="fields">
+            <thead>
+              <tr><th>Param</th><th>Tipo</th><th>Req.</th><th>Descripción</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">fecha</td>
+                <td class="field-type">string (ISO 8601)</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Fecha a consultar. Ej: <code style="font-family:monospace">2026-06-15T00:00:00</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">horaInicio</td>
+                <td class="field-type">string (HH:MM:SS)</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Ej: <code style="font-family:monospace">10:00:00</code></td>
+              </tr>
+              <tr>
+                <td class="field-name">horaFin</td>
+                <td class="field-type">string (HH:MM:SS)</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Ej: <code style="font-family:monospace">12:00:00</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section-label" style="margin-top:24px;">Ejemplo</div>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-label">GET /api/citas/disponibilidad</span>
+              <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+            </div>
+            <pre>GET /api/citas/disponibilidad?fecha=2026-06-15T00%3A00%3A00&horaInicio=10%3A00%3A00&horaFin=12%3A00%3A00</pre>
+          </div>
+
+          <div class="section-label" style="margin-top:24px;">Respuestas</div>
+          <div class="responses">
+            <div class="response-item">
+              <div class="response-status">
+                <span class="status-code s200">200 OK</span>
+                <span style="color:var(--muted);font-size:0.82rem;">data: true = disponible, false = ocupado</span>
+              </div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre>{ <span class="k">"success"</span>: <span class="n">true</span>, <span class="k">"mensaje"</span>: <span class="s">""</span>, <span class="k">"data"</span>: <span class="n">true</span> }</pre>
+              </div>
+            </div>
+            <div class="response-item">
+              <div class="response-status">
+                <span class="status-code s400">400 Bad Request</span>
+                <span style="color:var(--muted);font-size:0.82rem;">Horario no disponible</span>
+              </div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre>{ <span class="k">"success"</span>: <span class="n">false</span>, <span class="k">"mensaje"</span>: <span class="s">"El horario solicitado no está disponible"</span>, <span class="k">"data"</span>: <span class="n">false</span> }</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CANCELAR CITA -->
+      <div id="cancelar-cita" class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method method-delete">DELETE</span>
+          <span class="endpoint-url">/api/citas/cancelarcita/{id}</span>
+          <span class="endpoint-title">Cancelar una cita</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+
+          <div class="warning">
+            <strong>⚠️ Efecto secundario:</strong> Al cancelar, se envían notificaciones WhatsApp (Twilio) tanto al cliente como a la dueña del SPA.
+          </div>
+
+          <div class="section-label">Path param</div>
+          <table class="fields">
+            <thead>
+              <tr><th>Param</th><th>Tipo</th><th>Req.</th><th>Descripción</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">int</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">ID de la cita a cancelar.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section-label" style="margin-top:24px;">Ejemplo</div>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-label">DELETE /api/citas/cancelarcita/42</span>
+            </div>
+            <pre>DELETE /api/citas/cancelarcita/42</pre>
+          </div>
+
+          <div class="section-label" style="margin-top:24px;">Respuestas</div>
+          <div class="responses">
+            <div class="response-item">
+              <div class="response-status">
+                <span class="status-code s200">200 OK</span>
+              </div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre>{ <span class="k">"success"</span>: <span class="n">true</span>, <span class="k">"mensaje"</span>: <span class="s">""</span>, <span class="k">"data"</span>: <span class="n">true</span> }</pre>
+              </div>
+            </div>
+            <div class="response-item">
+              <div class="response-status">
+                <span class="status-code s400">400</span>
+                <span style="color:var(--muted)">Cita ya cancelada o no existe</span>
+              </div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre>{
+  <span class="k">"success"</span>: <span class="n">false</span>,
+  <span class="k">"mensaje"</span>: <span class="s">"La cita con el id 42 ya fue cancelada"</span>,  <span class="c">// o "la cita con el id 42 no existe"</span>
+  <span class="k">"data"</span>: <span class="n">false</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────────── SERVICIOS ────────────────────── -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon icon-servicios">💆</div>
+        <h2>Servicios</h2>
+      </div>
+
+      <!-- GET ALL -->
+      <div id="get-servicios" class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-url">/api/servicios</span>
+          <span class="endpoint-title">Obtener todos los servicios</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:20px;">No requiere body ni query params. Devuelve la lista completa de servicios activos.</p>
+
+          <div class="section-label">Respuesta 200 OK</div>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-label">GET /api/servicios</span></div>
+            <pre>[
+  {
+    <span class="k">"idServicio"</span>:  <span class="n">1</span>,
+    <span class="k">"nombre"</span>:      <span class="s">"Masaje relajante"</span>,
+    <span class="k">"descripcion"</span>: <span class="s">"Masaje de cuerpo completo"</span>,
+    <span class="k">"duracionMin"</span>: <span class="n">60</span>,
+    <span class="k">"precio"</span>:      <span class="n">450.00</span>,
+    <span class="k">"categoria"</span>:   <span class="s">"Masajes"</span>
+  },
+  ...
+]</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET BY ID -->
+      <div id="get-servicio-id" class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-url">/api/servicios/{id}</span>
+          <span class="endpoint-title">Obtener servicio por ID</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="section-label">Path param</div>
+          <table class="fields">
+            <thead>
+              <tr><th>Param</th><th>Tipo</th><th>Req.</th><th>Descripción</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">id</td>
+                <td class="field-type">int</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">ID del servicio.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section-label" style="margin-top:24px;">Respuestas</div>
+          <div class="responses">
+            <div class="response-item">
+              <div class="response-status"><span class="status-code s200">200 OK</span></div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre>{
+  <span class="k">"idServicio"</span>:  <span class="n">1</span>,
+  <span class="k">"nombre"</span>:      <span class="s">"Masaje relajante"</span>,
+  <span class="k">"descripcion"</span>: <span class="s">"Masaje de cuerpo completo"</span>,
+  <span class="k">"duracionMin"</span>: <span class="n">60</span>,
+  <span class="k">"precio"</span>:      <span class="n">450.00</span>,
+  <span class="k">"categoria"</span>:   <span class="s">"Masajes"</span>
+}</pre>
+              </div>
+            </div>
+            <div class="response-item">
+              <div class="response-status">
+                <span class="status-code s404">404 Not Found</span>
+              </div>
+              <div class="code-block" style="border:none;border-radius:0;">
+                <pre><span class="s">"Servicio con id 99 no encontrado"</span>  <span class="c">// string plano, no JSON</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────────── PAGOS ────────────────────── -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon icon-pagos">💳</div>
+        <h2>Pagos — Webhook</h2>
+      </div>
+
+      <div id="webhook" class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method method-post">POST</span>
+          <span class="endpoint-url">/api/pagos/webhook</span>
+          <span class="endpoint-title">Notificación de MercadoPago</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="endpoint-body">
+
+          <div class="note">
+            <strong>ℹ️ Este endpoint es para MercadoPago, no para el frontend.</strong><br>
+            MP lo llama automáticamente cuando el cliente paga o falla. El backend actualiza el estado de la cita y envía notificaciones WhatsApp.
+          </div>
+
+          <div class="section-label">Body — enviado por MercadoPago</div>
+          <table class="fields">
+            <thead>
+              <tr><th>Campo</th><th>Tipo</th><th>Req.</th><th>Descripción</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="field-name">type</td>
+                <td class="field-type">string</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">Tipo de evento. Solo se procesa <code style="font-family:monospace">"payment"</code>; el resto se ignora.</td>
+              </tr>
+              <tr>
+                <td class="field-name">data.id</td>
+                <td class="field-type">string</td>
+                <td><span class="field-req req">required</span></td>
+                <td class="field-desc">ID del pago en MercadoPago.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section-label" style="margin-top:24px;">Ejemplo de body</div>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-label">POST /api/pagos/webhook</span></div>
+            <pre>{
+  <span class="k">"type"</span>: <span class="s">"payment"</span>,
+  <span class="k">"data"</span>: {
+    <span class="k">"id"</span>: <span class="s">"1234567890"</span>
+  }
+}</pre>
+          </div>
+
+          <div class="section-label" style="margin-top:24px;">Estados de pago y efecto en la cita</div>
+          <div class="errors-grid">
+            <div class="error-row">
+              <span class="error-code" style="color:var(--get)">approved</span>
+              <span class="error-desc">La cita pasa a <strong>Confirmada</strong>. Se notifica al cliente y a la dueña vía WhatsApp.</span>
+            </div>
+            <div class="error-row">
+              <span class="error-code" style="color:var(--bad)">rejected / cancelled</span>
+              <span class="error-desc">La cita pasa a <strong>Cancelada</strong>. Se notifica al cliente.</span>
+            </div>
+            <div class="error-row">
+              <span class="error-code" style="color:var(--err)">pending (otro)</span>
+              <span class="error-desc">El registro de pago se actualiza pero el estado de la cita no cambia.</span>
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-top:24px;">Respuesta</div>
+          <div class="responses">
+            <div class="response-item">
+              <div class="response-status"><span class="status-code s200">200 OK</span><span style="color:var(--muted)">siempre (MP requiere 200)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────────────────── ERRORES GLOBALES ────────────────────── -->
+    <div id="errores-globales" class="section">
+      <div class="section-header">
+        <div class="section-icon icon-errors">🚨</div>
+        <h2>Errores Globales</h2>
+      </div>
+
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:20px;">
+        El middleware <code style="font-family:monospace">ErrorHandlingMiddleware</code> captura todas las excepciones no controladas y responde con el mismo modelo <code style="font-family:monospace">Responsive&lt;T&gt;</code>.
+      </p>
+
+      <div class="errors-grid">
+        <div class="error-row">
+          <span class="error-code" style="color:var(--bad)">400 Bad Request</span>
+          <span class="error-desc">Se lanzó un <code style="font-family:monospace">ArgumentException</code> en alguna capa de lógica. El campo <code style="font-family:monospace">mensaje</code> describe el motivo exacto.</span>
+        </div>
+        <div class="error-row">
+          <span class="error-code" style="color:var(--accent)">500 Internal Error</span>
+          <span class="error-desc">Error inesperado (BD caída, excepción no controlada). El mensaje siempre es: <em>"Ocurrió un error interno, intenta de nuevo más tarde"</em>.</span>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:24px;">Formato de error siempre igual</div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-label">Respuesta de error — cualquier endpoint</span></div>
+        <pre>{
+  <span class="k">"success"</span>: <span class="n">false</span>,
+  <span class="k">"mensaje"</span>: <span class="s">"Descripción del error"</span>,
+  <span class="k">"data"</span>:    <span class="n">null</span>
+}</pre>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function toggle(header) {
+    const card = header.closest('.endpoint');
+    card.classList.toggle('open');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = '✓ copiado';
+      setTimeout(() => btn.textContent = 'copiar', 1800);
+    });
+  }
+
+  // Highlight active nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
